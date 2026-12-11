@@ -11,6 +11,14 @@ runtime_dir="$(mktemp -d)"
 trap 'rm -rf -- "$runtime_dir"' EXIT
 x11_file="$runtime_dir/x11"
 
+copy_to_clipboards() {
+    local source_file="$1" mime_type="$2" x11_type="$3"
+    # Native Wayland clients do not necessarily see the XWayland selection.
+    # Redirect output so clipboard owners cannot hold rofi's script pipe open.
+    wl-copy --type "$mime_type" <"$source_file" >/dev/null 2>&1
+    xclip -selection clipboard -t "$x11_type" -i <"$source_file" >/dev/null 2>&1
+}
+
 if [[ "$ROFI_RETV" == 0 ]]; then
     printf '\0prompt\x1fClipboard\n\0no-custom\x1ftrue\n'
     if timeout 2 xclip -selection clipboard -o -t image/png >"$x11_file" 2>/dev/null && [[ -s "$x11_file" ]]; then
@@ -33,7 +41,9 @@ if [[ "$choice" == '[X11 当前] '* ]]; then
         *) exit 0 ;;
     esac
     if timeout 2 xclip -selection clipboard -o -t "$x11_type" >"$x11_file" 2>/dev/null && [[ -s "$x11_file" ]]; then
-        xclip -selection clipboard -t "$x11_type" -i <"$x11_file" >/dev/null 2>&1
+        mime_type="$x11_type"
+        [[ "$x11_type" != UTF8_STRING ]] || mime_type='text/plain;charset=utf-8'
+        copy_to_clipboards "$x11_file" "$mime_type" "$x11_type"
     fi
     exit 0
 fi
@@ -45,4 +55,6 @@ case "$mime_type" in
     image/*) ;;
     *) mime_type='text/plain;charset=utf-8' ;;
 esac
-xclip -selection clipboard -t "$mime_type" -i <"$runtime_dir/decoded" >/dev/null 2>&1
+x11_type="$mime_type"
+[[ "$mime_type" != 'text/plain;charset=utf-8' ]] || x11_type=UTF8_STRING
+copy_to_clipboards "$runtime_dir/decoded" "$mime_type" "$x11_type"
