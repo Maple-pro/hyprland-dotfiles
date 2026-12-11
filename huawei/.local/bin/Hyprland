@@ -1,3 +1,18 @@
 #!/bin/sh
 # Forward queries and launches without artificial delays.
+#
+# When ~/.local/state/hyprland-trace exists, a real compositor launch (the one
+# start-hyprland marks with --watchdog-fd) runs under strace and every signal is
+# recorded together with its sender, so a stray SIGTERM from a watchdog or the
+# session manager can be traced back to the process that sent it.
+# Version/systeminfo probes are never traced.
+if [ -f "$HOME/.local/state/hyprland-trace" ]; then
+    case " $* " in
+        *" --watchdog-fd "*)
+            trace="${XDG_RUNTIME_DIR:-/tmp}/hypr-signals-$(date +%Y%m%d-%H%M%S).log"
+            printf 'tracing compositor signals to %s\n' "$trace" >&2
+            exec /usr/bin/strace -f -tt -e trace=signal -o "$trace" /usr/bin/Hyprland "$@"
+            ;;
+    esac
+fi
 exec /usr/bin/Hyprland "$@"

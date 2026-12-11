@@ -152,6 +152,11 @@ hyprctl configerrors
 
 手动档案切换日志在 `~/.local/state/hyprland/projection.log`。
 
+排查 compositor 被谁发送信号时，创建 `~/.local/state/hyprland-trace` 后重新登录：
+`.local/bin/Hyprland` 包装器只对带 `--watchdog-fd` 的真实启动套用
+`strace -f -tt -e trace=signal`，日志写入 `$XDG_RUNTIME_DIR/hypr-signals-<时间>.log`，
+版本/系统信息探测不受影响。排查结束删除该标记文件，否则每次登录都会留下追踪日志。
+
 不要同步 `monitors.lua`、`monique/settings.json`、缓存、备份、Python 字节码、活动服务
 启用链接、日志或编译后的 drm-free。四个作者档案保持入库，但仅 `last_applied_time`
 变化无需同步。当前独立显示模式与显示器指纹同样属于运行期状态。
