@@ -378,6 +378,27 @@ hl.window_rule({
 	suppress_event = "maximize",
 })
 
+-- WPS 演示（wpp）的放映窗口是普通 X11 窗口，Hyprland 在窗口映射时按当前焦点所在的
+-- 工作区摆放，WPS 自己请求的“放映到 显示器 2”会被忽略；而且这个窗口映射时标题还是
+-- “WPS演示”，等标题变成 “WPS Presentation Slide Show …” 之后，窗口规则早已匹配完，
+-- 所以按 title 写的 window_rule 对它无效。这里在 window.title / window.open 事件里
+-- 再把它搬到投影仪。演讲者控制台就是 WPS 主窗口本身（不是第二个窗口），留在笔记本屏。
+local function wpp_slideshow_to_projector(w)
+	if not w or w.class ~= "wpp" then return end
+	if not tostring(w.title or ""):match("^WPS Presentation Slide Show") then return end
+	if not w.monitor then return end
+	if w.monitor.name == "HDMI-A-1" then return end
+	local target = hl.get_active_workspace("HDMI-A-1")
+	if target then
+		hl.dispatch(hl.dsp.window.move({ window = w, workspace = target, follow = false }))
+	end
+end
+
+-- 标题在窗口映射前就设置好了（此时还没有 monitor），所以 window.title 只能作为兜底；
+-- 真正生效的是 window.open：映射完成后再搬到投影仪当前的工作区。
+hl.on("window.title", wpp_slideshow_to_projector)
+hl.on("window.open", wpp_slideshow_to_projector)
+
 -- -----------------------------------------------------------------------------
 -- Keybindings
 -- -----------------------------------------------------------------------------

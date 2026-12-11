@@ -100,6 +100,9 @@ Waybar 强制使用 Wayland 后端；重启由 systemd 管理，日志进入 jou
 - 显示器恢复等待连续稳定快照并避开 Monique 提交期；持久 FALLBACK 有有界救援。
 - Monique 兼容层承担镜像输出重建、验证和失败恢复；状态栏恢复不主动关开显示器。
 - 新投影仪不支持档案中的模式时回退到 preferred；切换失败用 Hyprland OSD 提示并记日志。
+- WPS 演示（`wpp`）的放映窗口是普通 X11 窗口，Hyprland 忽略它自己请求的输出；窗口
+  `window.open` 后按标题 `WPS Presentation Slide Show…` 迁移到 `HDMI-A-1` 当前工作区，
+  演讲者控制台就是 WPS 主窗口，留在笔记本屏。放映前工作区跟随投影仪，不跟随焦点。
 
 ## 验证
 
