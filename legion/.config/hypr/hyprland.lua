@@ -165,11 +165,8 @@ hl.config({
 	general = {
 
 		col = {
-			active_border = {
-				colors = { "rgba(cba6f7ee)", "rgba(f5c2e7ee)" },
-				angle = rounded and 45 or 0,
-			},
-			inactive_border = "rgba(313244cc)",
+			active_border = "rgba(8839efff)",
+			inactive_border = "rgba(acb0beff)",
 		},
 		gaps_in = rounded and 5 or 0,
 		gaps_out = rounded and { top = 5, right = 8, bottom = 8, left = 8 }
@@ -377,11 +374,41 @@ hl.window_rule({
 	border_size = 0,
 })
 
+-- foot 没有标题栏，和旁边的终端平铺在一起时（gaps/border 都是 0）会糊成一片。
+-- 只给 foot 补 1px 纯色边框，其它窗口继续保持 flat：
+-- 焦点 = 不透明紫色，非焦点 = 不透明灰色，不做渐变。
+hl.window_rule({
+	name = "foot-border",
+	match = { class = "^foot$" },
+	border_size = 1,
+})
+
 hl.window_rule({
 	name = "suppress-maximize-events",
 	match = { class = ".*" },
 	suppress_event = "maximize",
 })
+
+-- WPS 演示（wpp）的放映窗口是普通 X11 窗口，Hyprland 在窗口映射时按当前焦点所在的
+-- 工作区摆放，WPS 自己请求的“放映到 显示器 2”会被忽略；而且这个窗口映射时标题还是
+-- “WPS演示”，等标题变成 “WPS Presentation Slide Show …” 之后，窗口规则早已匹配完，
+-- 所以按 title 写的 window_rule 对它无效。这里在 window.title / window.open 事件里
+-- 再把它搬到投影仪。演讲者控制台就是 WPS 主窗口本身（不是第二个窗口），留在笔记本屏。
+local function wpp_slideshow_to_projector(w)
+	if not w or w.class ~= "wpp" then return end
+	if not tostring(w.title or ""):match("^WPS Presentation Slide Show") then return end
+	if not w.monitor then return end
+	if w.monitor.name == "HDMI-A-1" then return end
+	local target = hl.get_active_workspace("HDMI-A-1")
+	if target then
+		hl.dispatch(hl.dsp.window.move({ window = w, workspace = target, follow = false }))
+	end
+end
+
+-- 标题在窗口映射前就设置好了（此时还没有 monitor），所以 window.title 只能作为兜底；
+-- 真正生效的是 window.open：映射完成后再搬到投影仪当前的工作区。
+hl.on("window.title", wpp_slideshow_to_projector)
+hl.on("window.open", wpp_slideshow_to_projector)
 
 -- -----------------------------------------------------------------------------
 -- Keybindings
