@@ -174,7 +174,7 @@ hl.config({
 		gaps_in = rounded and 5 or 0,
 		gaps_out = rounded and { top = 5, right = 8, bottom = 8, left = 8 }
 			or { top = 0, right = 0, bottom = 0, left = 0 },
-		border_size = rounded and 2 or 1,
+		border_size = rounded and 2 or 0,
 
 		resize_on_border = true,
 		hover_icon_on_border = true,

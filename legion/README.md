@@ -73,4 +73,8 @@ Wi-Fi 左键菜单图标由 nm-applet 生成内嵌 PNG，因此生产端也使�
 
 ## sync the local Fcitx notification preference
 
-同步本机 Fcitx 通知偏好：隐藏列表已清空，Wayland 诊断通知不再被该列表屏蔽。
+同步本机 Fcitx 通知偏好：隐藏 `wayland-diagnose-other` 诊断通知。
+
+## sync border toggling and desktop icons
+
+关闭圆角模式时同时移除窗口边框；恢复圆角模式时使用 2px 边框。启动配置与运行时切换保持一致。GTK3、GTK4 和 XSettings 的桌面图标主题同步为 `breeze-dark`；Waybar 的独立图标设置继续由启动器管理。

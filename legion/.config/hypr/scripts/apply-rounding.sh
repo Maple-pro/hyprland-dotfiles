@@ -57,20 +57,22 @@ apply_waybar() {
 
 apply_hyprland() {
     local mode="$1"
-    local gaps_in gaps_out rounding
+    local gaps_in gaps_out rounding border_size
 
     if [[ "${mode}" == "true" ]]; then
         gaps_in=5
         gaps_out="5,8,8,8"
         rounding=12
+        border_size=2
     else
         gaps_in=0
         gaps_out="0,0,0,0"
         rounding=0
+        border_size=0
     fi
 
     if command -v hyprctl >/dev/null 2>&1; then
-        hyprctl --batch "keyword general:gaps_in ${gaps_in} ; keyword general:gaps_out ${gaps_out} ; keyword decoration:rounding ${rounding}" >/dev/null 2>&1 || true
+        hyprctl --batch "keyword general:gaps_in ${gaps_in} ; keyword general:gaps_out ${gaps_out} ; keyword decoration:rounding ${rounding} ; keyword general:border_size ${border_size}" >/dev/null 2>&1 || true
     fi
 }
 
